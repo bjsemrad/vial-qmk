@@ -22,7 +22,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
   [1] = LAYOUT(
     KC_1,               KC_2,           KC_3,           KC_4,           KC_5,                   KC_6,               KC_7,           KC_8,           KC_9,           KC_0,
-    LSFT(KC_1),         LSFT(KC_2),     LSFT(KC_3),     LSFT(KC_4),     LSFT(KC_5),             LSFT(KC_6),         LSFT(KC_7),     LSFT(KC_8),     LSFT(KC_9),     LSFT(KC_0),
+    LGUI_T(KC_1),       LALT_T(KC_2),   LSFT_T(KC_3),   LCTL_T(KC_4),   LSFT(KC_5),             LSFT(KC_6),         LCTL_T(KC_7),   LSFT_T(KC_8),   LALT_T(KC_9),   LGUI_T(KC_0),
     KC_NO,              KC_NO,          KC_NO,          KC_NO,          KC_NO,                  KC_NO,              KC_NO,          KC_NO,          LSFT(KC_LBRC),  LSFT(KC_RBRC),
                                                         KC_TRNS,        KC_TRNS,                KC_TRNS,            TL_UPPR
   ),
@@ -55,3 +55,26 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                                                         KC_TRNS,        KC_TRNS,                KC_TRNS,            KC_TRNS
   ),
 };
+
+// Mod-taps can only tap basic keycodes, so the layer 1 home row mods are
+// defined on the number keys and the tap is rewritten to the shifted symbol here.
+bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    uint16_t shifted = KC_NO;
+    switch (keycode) {
+        case LGUI_T(KC_1): shifted = KC_EXLM; break;
+        case LALT_T(KC_2): shifted = KC_AT;   break;
+        case LSFT_T(KC_3): shifted = KC_HASH; break;
+        case LCTL_T(KC_4): shifted = KC_DLR;  break;
+        case LCTL_T(KC_7): shifted = KC_AMPR; break;
+        case LSFT_T(KC_8): shifted = KC_ASTR; break;
+        case LALT_T(KC_9): shifted = KC_LPRN; break;
+        case LGUI_T(KC_0): shifted = KC_RPRN; break;
+    }
+    if (shifted != KC_NO && record->tap.count) {
+        if (record->event.pressed) {
+            tap_code16(shifted);
+        }
+        return false;
+    }
+    return true;
+}
